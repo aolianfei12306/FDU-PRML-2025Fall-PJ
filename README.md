@@ -1,6 +1,4 @@
-# ARC 论文代码实现
-
-根据论文《Modular Prompt Engineering for Reasoning on ARC Benchmark》的定义，整理的清晰代码结构。
+# ARC任务代码实现
 
 ## 项目结构
 
@@ -20,7 +18,6 @@
 
 ### 1. `template.py` - 提示模板系统
 
-实现论文中的4种策略：
 
 | 策略 | 类名 | 特点 |
 |------|------|------|
@@ -35,8 +32,6 @@
 - `_format_grid()` - 统一的网格格式化（所有策略共享）
 
 ### 2. `output_parser.py` - 鲁棒输出解析
-
-论文 Section 3.1 描述的多阶段解析管道：
 
 **阶段1**: 移除 Markdown 代码块标记
 **阶段2**: 正则模式匹配提取2D整数列表
@@ -76,8 +71,6 @@ response = client.chat_complete(messages)
 - 精度计算: `compute_accuracy()`
 
 ### 5. `test_prompts.py` - 主运行脚本
-
-实现论文的完整评估框架：
 
 **16种策略组合**（$2^4$ 因子）：
 
@@ -169,7 +162,6 @@ python test_prompts.py \
 - 功能说明
 - 参数描述
 - 返回值说明
-- 与论文对应的章节引用
 
 ### 3. 灵活的配置系统
 
@@ -193,20 +185,6 @@ config = StrategyConfig(
     "ground_truth": [...]
 }
 ```
-
-## 论文对应关系
-
-| 论文部分 | 代码位置 |
-|---------|--------|
-| Section 3.1: Output Parsing | `output_parser.py` |
-| Section 3.2: Prompt Template | `template.py` (BaselinePromptTemplate) |
-| Strategy 1: Verbose | `template.py` (VerbosePromptTemplate) |
-| Strategy 2: CoT | `template.py` (CoTPromptTemplate) |
-| Method 1: Spatial | `template.py` (SpatialPromptTemplate) |
-| Method 2: Multi-turn | `test_prompts.py` (iterative strategy) |
-| Method 3: Learn from Failure | `arc_utils.py` (wrong_case management) |
-| Ablation Study | `test_prompts.py` (all 16 combinations) |
-
 ## 输出示例
 
 ### 单任务结果
@@ -248,54 +226,3 @@ config = StrategyConfig(
   }
 }
 ```
-
-## 扩展性
-
-### 添加新策略
-
-1. 在 `template.py` 中继承 `PromptTemplate`
-2. 实现 `system()` 和 `user()` 方法
-3. 在 `PROMPT_REGISTRY` 中注册
-
-### 更改模型
-
-修改 `APIConfig`：
-```python
-config = APIConfig(
-    model="gpt-4",  # 改为其他模型
-    base_url="https://api.openai.com/v1"
-)
-```
-
-### 支持新的输出格式
-
-扩展 `output_parser.parse_output()` 来支持其他格式。
-
-## 常见问题
-
-**Q: 如何跳过已完成的任务？**
-A: 使用 `load_completed_tasks()` 和 `save_result()`
-
-**Q: 如何记录失败案例用于 Method 3？**
-A: 使用 `save_wrong_case()` 保存，`load_wrong_cases()` 加载
-
-**Q: 如何自定义输出网格格式？**
-A: 修改 `_format_grid()` 函数
-
-## 许可证
-
-基于论文实现，遵循原论文许可证。
-
-## 参考
-
-论文: *Modular Prompt Engineering for Reasoning on ARC Benchmark*
-
-正文引用标准：
-- Section 3.1 (Output Parsing)
-- Section 3.2 (Infrastructure)  
-- Section 4.1 (Strategy 1: Verbose)
-- Section 4.2 (Strategy 2: CoT)
-- Section 5.1 (Method 1: Spatial)
-- Section 5.2 (Method 2: Multi-turn)
-- Section 5.3 (Method 3: Learn from Failure)
-- Section 6 (Ablation Study)
